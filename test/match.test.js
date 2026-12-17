@@ -163,3 +163,27 @@ test('host-chosen time per move: 60 s turns, invalid choices fall back to 20 s',
   assert.equal(makeMatch('standard', 1, 45).m.turnSeconds, 20);
   assert.equal(makeMatch('standard', 1).m.turnSeconds, 20);
 });
+test('the game keeps a round-by-round history for the end-of-game summary', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  const h = makeMatch('standard', 2);
+  await h.m.start();
+  t.mock.timers.tick(3000); // intro
+  const p = h.m.round.turn;
+  h.m.handle(p, 'guess', { word: 'Frida' });
+  h.m.handle(p, 'guess', { word: 'Kahlo' }); // solves round 1
+  assert.equal(h.m.history.length, 1);
+  assert.deepEqual(
+    { ...h.m.history[0], wikiUrl: undefined },
+    { index: 0, tiebreak: false, kind: 'standard', category: 'Arts', answer: 'Frida Kahlo', wikiUrl: undefined, winner: p, value: h.m.round.value, unfinished: false },
+  );
+  h.m.handle(0, 'ready');
+  h.m.handle(1, 'ready');
+  await Promise.resolve(); // round 2 loads its puzzle
+  await Promise.resolve();
+  h.m.handle(1 - p, 'resign'); // round 2 ends unfinished
+  assert.equal(h.m.status, 'finished');
+  assert.equal(h.m.history.length, 2);
+  assert.equal(h.m.history[1].unfinished, true);
+  assert.equal(h.m.history[1].value, 0);
+  assert.deepEqual(h.m.viewFor(0).history, h.m.history);
+});

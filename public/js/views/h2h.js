@@ -17,7 +17,9 @@ export function h2hView(el) {
   const root = h('div.doc');
   el.append(root);
 
+  let summaryShownFor = null; // the game whose end-of-game popup has been shown
   const onState = (v) => {
+    const justEnded = v?.status === 'finished' && game?.id === v.id && game.status !== 'finished';
     game = v;
     if (v?.round?.deadlineIn != null) {
       deadline = performance.now() + v.round.deadlineIn;
@@ -28,6 +30,11 @@ export function h2hView(el) {
       deadline = null;
     }
     render();
+    if (justEnded && summaryShownFor !== v.id && !(v.result?.aborted && !v.history?.length)) {
+      summaryShownFor = v.id;
+      store.refreshUser(); // the new rating shows in the header too
+      showSummary(v);
+    }
   };
   let gamesTotal = 0;
   let gamesBox = null; // the open-games list while the lobby is on screen
@@ -419,8 +426,83 @@ export function h2hView(el) {
       h('span.stamp', headline),
       forfeit ? h('span', forfeit) : null,
       change !== null && change !== undefined ? h('span', `Rating ${change >= 0 ? '+' : ''}${change}`) : null,
-      h('button.btn', { type: 'button', on: { click: () => { game = null; store.refreshUser(); render(); } } }, 'Back to lobby'),
+      h('button.btn.secondary', { type: 'button', on: { click: () => showSummary(g) } }, 'Game summary'),
+      h('button.btn', { type: 'button', on: { click: backToLobby } }, 'Back to lobby'),
     );
+  }
+
+  const backToLobby = () => {
+    game = null;
+    store.refreshUser();
+    render();
+  };
+
+  /** The end-of-game popup: who won, round by round, and the rating change. */
+  function showSummary(g) {
+    const me = g.you;
+    const opp = 1 - me;
+    const res = g.result || {};
+    let headline;
+    if (res.aborted) headline = 'Game cancelled';
+    else if (res.draw) headline = 'Draw';
+    else headline = res.winner === me ? 'You win!' : 'You lose';
+    let how = null;
+    if (res.aborted) how = res.aborted;
+    else if (res.forfeit !== undefined) {
+      how = res.forfeit === me
+        ? (res.disconnected ? 'You were disconnected and forfeited the game.' : 'You resigned.')
+        : `${g.players[res.forfeit]?.name} ${res.disconnected ? 'disconnected and forfeited' : 'resigned'}.`;
+    }
+    const who = (i) => (i === me ? 'You' : g.players[i]?.name || 'Opponent');
+    const player = (i) => {
+      const p = g.players[i];
+      return h(`div.sum-player${!res.draw && res.winner === i ? '.won' : ''}`,
+        h('span.avatar', { 'aria-hidden': 'true' }, p?.avatar || ''),
+        h('div.sum-name', who(i)),
+        h('div.sum-score', { 'aria-label': `${p?.score ?? 0} points` }, String(p?.score ?? 0)));
+    };
+    const roundName = (x) => (x.tiebreak ? 'Tiebreak' : `Round ${x.index + 1}`);
+    const rounds = (g.history || []).length
+      ? h('table.sum-table',
+          h('thead', h('tr', h('th', 'Round'), h('th', 'Answer'), h('th', 'Won by'), h('th.num', 'Points'))),
+          h('tbody', g.history.map((x) => h('tr',
+            h('td', roundName(x), h('div.small.muted', x.category)),
+            h('td', h('a', { href: x.wikiUrl, target: '_blank', rel: 'noopener' }, x.answer)),
+            h('td', x.unfinished ? 'Not finished' : x.winner === null ? 'Nobody' : who(x.winner)),
+            h('td.num', x.value ? `+${x.value}` : '—')))))
+      : null;
+
+    // Ratings: each player's rating before the game, the change and the new rating.
+    let ratings;
+    if (!g.rated) ratings = h('p.small.muted', 'Unrated game: ratings do not change.');
+    else if (!res.ratingChanges) ratings = h('p.small.muted', 'Ratings are unchanged.');
+    else {
+      const line = (i) => {
+        const before = g.players[i]?.rating;
+        const delta = res.ratingChanges[i] ?? 0;
+        const sign = delta > 0 ? '+' : delta < 0 ? '−' : '±';
+        return h('tr',
+          h('td', who(i)),
+          h('td.num', before ?? '—'),
+          h(`td.num.delta${delta > 0 ? '.up' : delta < 0 ? '.down' : ''}`, `${sign}${Math.abs(delta)}`),
+          h('td.num', h('b', before != null ? before + delta : '—')));
+      };
+      ratings = h('table.sum-table.sum-ratings',
+        h('caption', `${g.mode === 'blitz' ? 'Blitz' : 'Standard'} rating`),
+        h('thead', h('tr', h('th', 'Player'), h('th.num', 'Before'), h('th.num', 'Change'), h('th.num', 'After'))),
+        h('tbody', line(me), line(opp)));
+    }
+
+    modal((close) => [
+      h('div.sum-head', h(`span.stamp.big${res.winner === me && !res.draw ? '' : '.muted-stamp'}`, headline)),
+      how ? h('p.sum-how', how) : null,
+      h('div.sum-score-row', player(me), h('div.vs', 'vs'), player(opp)),
+      rounds,
+      ratings,
+      h('div.row.sum-actions',
+        h('button.btn', { type: 'button', on: { click: () => { close(); backToLobby(); } } }, 'Back to lobby'),
+        h('button.btn.secondary', { type: 'button', on: { click: close } }, 'View the board')),
+    ], { label: 'Game summary' });
   }
 
   function confirmResign() {

@@ -31,6 +31,7 @@ export async function playView(el, { daily, id }) {
   const titleEl = h('div.puzzle-title', { 'aria-label': 'Article title' });
   const textEl = h('div.puzzle-text');
   const scoreEl = h('div.scorebox');
+  const topScoreEl = h('div.scorebox.score-top'); // shown above the article on narrow screens instead
   const historyEl = h('ul.history', { 'aria-label': 'Revealed and guessed words' });
   const input = h('input', { type: 'text', placeholder: 'Guess a word…', 'aria-label': 'Guess a word', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', maxlength: 60 });
   const guessBtn = h('button.btn', { type: 'submit' }, 'Guess');
@@ -42,6 +43,7 @@ export async function playView(el, { daily, id }) {
     h(
       'div.doc',
       headEl,
+      topScoreEl,
       h('div.play', h('div', titleEl, legend(), textEl), h('aside.side', scoreEl, h('h3', 'Words'), historyEl)),
       form,
     ),
@@ -62,13 +64,14 @@ export async function playView(el, { daily, id }) {
     clear(headEl, h('span', `File #${view.puzzleId}`), h('span', `Category: ${view.category}`), h('span', fmtDate(view.date)));
     clear(titleEl, renderTokens(view.title, { onWord }));
     clear(textEl, renderTokens(view.text, { onWord }));
-    clear(
-      scoreEl,
+    const score = () => [
       h('div', view.finished ? 'Final score' : 'Score'),
-      h('div.big', { 'aria-live': 'polite' }, String(view.score)),
-      h('div.small.muted', `out of 1000 · wrong guesses: ${view.wrongGuesses}`),
+      h('div.score-line', h('span.big', { 'aria-live': 'polite' }, String(view.score)), h('span.small.muted', ' out of 1000')),
+      h('div.small.muted', `Wrong guesses: ${view.wrongGuesses}`),
       !store.user && !view.finished ? h('p.small', h('button.link', { type: 'button', on: { click: () => openLogin('Log in to save your stats and streaks.') } }, 'Log in'), ' to track your stats.') : null,
-    );
+    ];
+    clear(topScoreEl, score());
+    clear(scoreEl, score());
     clear(
       historyEl,
       view.history.length

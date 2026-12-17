@@ -40,6 +40,7 @@ export class Match {
     this.timer = null;
     this.ticker = null;
     this.result = null;
+    this.history = []; // one entry per finished round, for the end-of-game summary
   }
 
   // ---------- setup ----------
@@ -427,6 +428,7 @@ export class Match {
     }
     r.state.revealAll();
     r.lastIds = [];
+    this.record(r);
     // No break after the final round (or a tiebreaker): the game ends at once.
     // Only a tie after the last scheduled round leads on to another round.
     const [a, b] = this.players.map((pl) => pl.score);
@@ -481,10 +483,26 @@ export class Match {
     if (this.round && this.round.phase !== 'over') {
       this.round.phase = 'over';
       this.round.state.revealAll();
+      if (this.round.puzzle) this.record(this.round, { unfinished: true }); // ended by resignation or disconnection
     }
     Promise.resolve(this.hooks.finished(this))
       .catch((e) => console.error('saving match failed', e))
       .finally(() => this.push());
+  }
+
+  /** Adds a finished round to the game's history. */
+  record(r, { unfinished = false } = {}) {
+    this.history.push({
+      index: r.index,
+      tiebreak: r.tiebreak,
+      kind: r.kind,
+      category: r.category,
+      answer: r.puzzle.title,
+      wikiUrl: wikiUrl(r.puzzle.wikiTitle || r.puzzle.title),
+      winner: unfinished ? null : r.winner,
+      value: !unfinished && r.winner !== null ? r.value : 0,
+      unfinished,
+    });
   }
 
   // ---------- client view ----------
@@ -511,6 +529,7 @@ export class Match {
         connected: pl.connected,
       })),
       result: this.result,
+      history: this.history,
       serverNow: Date.now(),
     };
     if (r) {
