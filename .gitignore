@@ -3,3 +3,4 @@ config.env
 .env
 *.log
 test/profiles/
+todo.txt
