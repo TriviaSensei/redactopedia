@@ -1,0 +1,65 @@
+{
+  "_comment": "Hand-picked Wikipedia titles mixed into generated candidates, chosen for broad representation (women, people of color, LGBTQ+ people, and cultures worldwide). Add or remove freely; titles must match Wikipedia article titles.",
+  "History": [
+    "Harriet Tubman", "Rosa Parks", "Amelia Earhart", "Sacagawea", "Cleopatra", "Joan of Arc", "Mansa Musa",
+    "Frederick Douglass", "Florence Nightingale", "Ruth Bader Ginsburg", "Malala Yousafzai", "Shirley Chisholm",
+    "Tutankhamun", "Rosetta Stone", "Wright brothers", "Apollo 11", "Magna Carta", "Ida B. Wells", "Mary Seacole",
+    "Harvey Milk", "Bayard Rustin", "Sojourner Truth", "Wangari Maathai", "Empress Wu Zetian", "Nefertiti",
+    "Martin Luther King Jr.", "Mahatma Gandhi", "Nelson Mandela", "Eleanor Roosevelt", "Susan B. Anthony"
+  ],
+  "Science/Math": [
+    "Marie Curie", "Ada Lovelace", "Katherine Johnson", "Grace Hopper", "Rosalind Franklin", "Mae Jemison",
+    "Sally Ride", "Alan Turing", "George Washington Carver", "Srinivasa Ramanujan", "Chien-Shiung Wu", "Hypatia",
+    "Dorothy Vaughan", "Jane Goodall", "Rachel Carson", "Black hole", "Photosynthesis", "Periodic table",
+    "Hubble Space Telescope", "Tardigrade", "Pythagorean theorem", "Emmy Noether", "Tu Youyou", "Lise Meitner",
+    "Mary Anning", "Ibn al-Haytham", "Octopus", "Monarch butterfly"
+  ],
+  "Geography/Culture": [
+    "Taj Mahal", "Machu Picchu", "Great Wall of China", "Petra", "Victoria Falls", "Mount Kilimanjaro", "Angkor Wat",
+    "Great Pyramid of Giza", "Chichén Itzá", "Sydney Opera House", "Uluru", "Timbuktu", "Swahili language",
+    "Day of the Dead", "Holi", "Lunar New Year", "Great Barrier Reef", "Galápagos Islands", "Alhambra",
+    "Forbidden City", "Statue of Liberty", "Eiffel Tower", "Serengeti", "Amazon rainforest", "Mount Fuji",
+    "Hagia Sophia", "Easter Island", "Lake Titicaca"
+  ],
+  "Literature": [
+    "Toni Morrison", "Maya Angelou", "Zora Neale Hurston", "James Baldwin", "Langston Hughes", "Jane Austen",
+    "Things Fall Apart", "One Hundred Years of Solitude", "The Color Purple", "Pride and Prejudice",
+    "Their Eyes Were Watching God", "Octavia E. Butler", "Amy Tan", "Isabel Allende", "Virginia Woolf",
+    "Oscar Wilde", "Emily Dickinson", "Frankenstein", "The Tale of Genji", "Little Women", "Chinua Achebe",
+    "Gabriel García Márquez", "Rabindranath Tagore", "Sappho", "Audre Lorde", "Jhumpa Lahiri",
+    "Chimamanda Ngozi Adichie", "Anne Frank"
+  ],
+  "Business": [
+    "Madam C. J. Walker", "Coca-Cola", "Lego", "Nintendo", "Toyota", "Starbucks", "IKEA", "Netflix", "Indra Nooyi",
+    "Estée Lauder Companies", "Samsung", "Adidas", "McDonald's", "Walt Disney", "Hello Kitty", "Levi Strauss & Co.",
+    "Rolex", "Sony", "Ferrari", "Hershey Company", "Mattel", "Oprah Winfrey Network", "Supply and demand",
+    "Stock market", "Coco Chanel", "Tata Group", "Alibaba Group"
+  ],
+  "Arts": [
+    "Frida Kahlo", "Beyoncé", "Aretha Franklin", "Ella Fitzgerald", "Billie Holiday", "Nina Simone",
+    "Freddie Mercury", "Elton John", "Prince (musician)", "Yayoi Kusama", "Georgia O'Keeffe",
+    "Jean-Michel Basquiat", "Mona Lisa", "The Starry Night", "Misty Copeland", "Alvin Ailey",
+    "Hamilton (musical)", "Louis Armstrong", "Whitney Houston", "Bob Marley", "Fela Kuti", "Celia Cruz",
+    "Ravi Shankar", "BTS", "Selena", "Lady Gaga", "Maria Callas", "The Great Wave off Kanagawa"
+  ],
+  "TV/Movies": [
+    "Oprah Winfrey", "Sidney Poitier", "Hattie McDaniel", "Lucille Ball", "Anna May Wong", "Bruce Lee",
+    "Spirited Away", "Black Panther (film)", "Studio Ghibli", "Bollywood", "Sesame Street",
+    "The Wizard of Oz (1939 film)", "Star Trek", "Viola Davis", "Michelle Yeoh", "RuPaul", "Rita Moreno",
+    "Shah Rukh Khan", "Mister Rogers' Neighborhood", "The Simpsons", "Akira Kurosawa", "Hayao Miyazaki",
+    "Casablanca (film)", "Everything Everywhere All at Once", "Moonlight (2016 film)", "Parasite (2019 film)",
+    "Doctor Who", "Coco (2017 film)"
+  ],
+  "Games/Sports": [
+    "Serena Williams", "Simone Biles", "Jackie Robinson", "Billie Jean King", "Jesse Owens", "Muhammad Ali",
+    "Pelé", "Usain Bolt", "Megan Rapinoe", "Naomi Osaka", "Wilma Rudolph", "Babe Didrikson Zaharias", "Chess",
+    "Pac-Man", "Tetris", "Cricket", "Sumo", "Tour de France", "Wimbledon Championships", "Michael Jordan",
+    "Martina Navratilova", "Mahjong", "Scrabble", "Marta (footballer)", "Diego Maradona", "Nadia Comăneci",
+    "Super Mario Bros.", "Monopoly (game)"
+  ],
+  "Lifestyle": [
+    "Sushi", "Pizza", "Kimchi", "Taco", "Jollof rice", "Croissant", "Coffee", "Tea", "Chocolate", "Kwanzaa",
+    "Diwali", "Hanukkah", "Yoga", "Origami", "Barbie", "Kente cloth", "Sari", "Kimono", "Dim sum", "Bubble tea",
+    "Tequila", "Pho", "Bagel", "Champagne", "Ramen", "Tango", "Pride parade", "Thanksgiving"
+  ]
+}

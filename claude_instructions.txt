@@ -1,0 +1,185 @@
+Create a web application using a Node.js backend. Use either React or vanilla JS for the frontend. The title of the application is "Redactopedia". It will have a single-player daily puzzle, and a multiplayer head-to-head mode. The look and feel of this game should evoke a redacted top-secret document. That being said, for accessibility, use a sans-serif monospace font for everything.
+
+On the backend, we will use a MongoDB database; the connection string and password are stored in config.env located in this folder. The collections to create are as follows. I have suggested attributes for the documents in each collection (other than the _id attribute that should be created by default), but feel free to add any that are necessary, or suggest a different data structure if you have a better one:
+	- Users
+		- emailAddress - the user's e-mail address - must be unique, cannot be edited once account is created
+		- displayName - the user's display name - must be unique, can be modified once per week
+		- displayNameLastChanged - the last time the user changed their display name
+		- subscriptionId - the _id of the user's subscription in the Subscriptions collection, can be null if the user has a free account. Must be unique (unless null), cannot be edited.
+		- createdDate - the date the account was created
+		- dailyGamesPlayed - the number of daily puzzles this player has played, starting at 0 and incrementing every time they play a daily puzzle that they have not yet played, whether or not they played it on the date of publishing
+		- playStreak - the number of consecutive days on which the player has played the daily puzzle on the date it was published
+		- dailyGamesWon - the number of daily puzzles this player has solved, starting at 0 and incrementing every time they solve a daily puzzle that they have not yet played, whether or not they played it on the date of publishing
+		- winStreak - the number of consecutive days on which the player has solved the daily puzzle on the date it was published
+		- standardELO - the player's head-to-head rating, using an ELO system similar to chess
+		- blitzELO - the player's head-to-head blitz rating, using an ELO system similar to chess
+		- standardWins - the number of wins the player has had in standard head-to-head mode
+		- standardLosses - the number of losses the player has had in standard head-to-head mode
+		- standardDraws - the number of draws the player has had in standard head-to-head mode
+		- blitzWins - the number of wins the player has had in blitz head-to-head mode
+		- blitzLosses - the number of losses the player has had in blitz head-to-head mode
+		- blitzDraws - the number of draws the player has had in blitz head-to-head mode
+		- avatar - the player's avatar
+	- Subscriptions - paid subscriptions
+		- userId - the user's _id associated with this subscription
+		- subscriptionId - the id of the subscription on Stripe
+		- expirationDate - the date the user's subscription expires
+	- Puzzles - the daily single-player puzzles
+		- _id - override the default generated _id if possible, and use an integer instead - the first daily puzzle is 1, and each subsequent day increments it by 1
+		- category - the category of the article upon which the article is based. The category should be one of the following:
+			- "History" - American, and world history
+			- "Science/Math" - physics, chemistry, biology, mathematics, computer science, and other sciences
+			- "Geography/Culture" - geography, buildings, landmarks, national cultures and languages, etc.
+			- "Literature" - books, magazines, printed media
+			- "Business" - economics, brands, etc.
+			- "Arts" - Music, visual and performing arts, etc.
+			- "TV/Movies"
+			- "Games/Sports" - sports and games of all kinds
+			- "Lifestyle" - food, drink, religion, pop culture that doesn't fit any above category, etc.
+		- title - the title of the puzzle
+		- text - the text of the puzzle
+		- date - the date that the puzzle ran as the daily puzzle
+		- approved - a boolean, corresponding to whether I have approved it for use on the site as a daily or head-to-head puzzle - if it's approved for daily puzzle use, then it should also be available to use in a head-to-head game
+	- DailyResults - results of players playing daily puzzles
+		- userId - the _id of the user associated with this result
+		- puzzleId - the _id of the puzzle associated with this result
+		- score - the player's score from 0-1000 on that puzzle. A score of 0 indicates that they did not solve the puzzle; every successful solve will have a positive score.
+
+On the front end, here are the specs for the features I'd like:
+
+Home page
+	- The title of the game, Redactopedia
+	- Link to play today's daily puzzle (if one exists)
+	- Link to play the archive (daily puzzles from previous days, if they exist)
+		- The archive is only accessible to paid users
+	- Link to play head-to-head mode. The link should display the number of players currently online.
+	- A login feature at the top
+		- Players can create an account with their e-mail address, or by logging in with Google
+		- Upon login, players should have a link to get to their profile, which displays their information, including:
+			- displayName and the ability to change it, if they are eligible
+			- subscription type and expiration date
+			- daily games played, play streak, wins, win streak, and win percentage
+
+Daily puzzle/Archive
+	- The ability to play the daily puzzle or an archived puzzle that the user has not yet played based on the rules discussed later
+	- Upon completion, the ability to share their score (similar to Wordle's share feature)
+
+Head-to-Head
+	- The ability to create a head-to-head game 
+		- The game creator may make the game public and wait for an opponent or private with a 4-letter join-code
+		- The game creator may make the game rated or unrated
+		- The game creator may choose the number of rounds in the game, an integer from 1-8, inclusive.
+		- The game creator may choose whether the game is 
+	- A list of available games to join, sortable by whether the game is rated, and opponent rating
+	- The ability to join a game. When a game has two players, it should start
+
+Admin page (password protected, with the password stored as an environment variable in config.env, and later as an environment variable in AWS):
+- A queue of puzzles to approve. There should be a queue, no more than 100 puzzles at a time, for me to approve personally. If rejected, they should not be suggested again for at least 6 months.
+	- The title of the puzzle should be the same as the title of that wikipedia article
+	- The text of each puzzle should be based on the synopsis and text of a wikipedia article, about 1000 characters long, give or take a few. It should be a summary that describes the subject well enough that an average-to-above-average trivia player might be able to figure it out.
+	- When clipping an article, omit any sentence or clause saying the subject is "widely considered", "regarded as", "described as", etc. some superlative statement (the greatest, one of the most influential, a pivotal figure, ...), and any other subjective superlative (iconic, legendary, a masterpiece, ...). Factual superlatives stay (best-selling, highest-grossing, most populous).
+	- Include key works (songs, albums, films, books, paintings, etc.) when applicable, and objective signs of fame (major awards, records, best-sellers). If the introduction is too short, or names none of a creator's works, sentences may come from the rest of the article, as long as they are about the subject and make sense on their own.
+	- Omit pronunciation guides (IPA and respellings such as "OST-in") for the title.
+	- Re-cutting the queue never changes approved puzzles, or queue items the admin has edited.
+	- The title of the puzzle should be a concrete subject (as opposed to a list of things, the filmography or discography of a specific person or band, or something similar)
+	- The title of the puzzle should be uniquely gettable, and not too obscure, so that an average-to-above-average trivia player might be able to solve the article's title given the text
+	- The text of the puzzle should be in plain text, in English. Formulas are OK, but tables and other formatting should be avoided.
+	- The title of the puzzle should not be too obscure.
+	- The subjects of puzzles should be inclusive and sensitive. Avoid divisive figures or sensitive topics. Ensure that women, people of color, and the LGBTQ+ community are represented in the population of articles. Not every article needs to mention them, but there should be plenty of representation in the articles chosen for my review.
+	- The text of the puzzle should be editable by me
+	- Approved puzzles are split into two separate groups: daily puzzles (used only as daily/archive puzzles) and head-to-head puzzles (used only in head-to-head matches, and possibly free play later). The head-to-head group should be about 3 times the size of the daily group. When I approve a puzzle, it is assigned to a group automatically so that, within each category, about 1 in 4 puzzles is daily (keeping category parity between the groups); I can also choose the group myself, and move puzzles between groups. Puzzles that have already been released as daily puzzles always stay daily. Auto-approved daily puzzles (rule I.1.b) go to the daily group.
+	- The title of a puzzle in the approval queue should also be editable by me (e.g. to remove "(film)" from "Citizen Kane (film)"). The original Wikipedia title is kept for the "read the article" link, for duplicate checks, and for blocking a rejected article. Titles of approved puzzles cannot be changed, because players' saved games depend on them.
+	- The puzzle should have a redaction override feature, where I can add words that should start out redacted that may otherwise start out revealed, or add words that start out revealed that would otherwise be redacted. The admin can also edit the puzzle's list of important words (see the game rules below); it is filled in automatically until edited, and the preview shows important words in their own color. The override text boxes should have browser suggestions turned off (no autocomplete, autocorrect, autocapitalize or spellcheck).
+
+The game should follow these rules:
+
+A puzzle consists of an article that is mostly redacted, according to the following rules:
+	1. The following words are shown by default, even if they are part of the title:
+		a. articles (the, a, an, etc.)
+		b. prepositions (in, on, of, at, by, to, for, from, into, with, over, about, between, etc.)
+		c. conjunctions (for, and, nor, but, or, yet, so, etc.)
+		d. Other words providing little to no information (most, all, etc.)
+		e. Exceptions: gendered personal pronouns, including their possessive and reflexive forms (he, him, his, himself, she, her, hers, herself), are NOT shown by default; they start out redacted like any other word. Non-gendered pronouns, including possessive and reflexive forms (me, my, you, your, we, our, they, them, their, themselves, it, its, itself, etc.), ARE shown by default, except "I" and "us", which are redacted because they can also be a Roman numeral or the abbreviation "US". Ordinal numbers (first, second, third, etc.) and spelled-out numbers (one, two, ten, hundred, million, etc.), including "one" in phrases such as "one of", are NOT shown by default either.
+		f. other short, common words that are not part of the title. Please store a list of "always revealed" words in an array somewhere that I can edit
+	2. Words in the title ("Title words") other than those always shown should be redacted in a different color
+	3. "Important words" are words in the article that are not title words, but would give away a title word (e.g. "Mexican" in an article titled "Mexico", "volcanic" in "Volcano"). They are redacted in a third color and, like title words, can only be revealed by correct guesses, never by clicking (or by automatic reveals). Otherwise they count as non-title words: guessing one is a correct non-title guess. In the rules below, "non-title words left to reveal" means words that are neither title words nor important words.
+		a. Important words are detected automatically: a word that contains, or is contained in, a title word of 4 or more letters, or that shares a stem of 5 or more letters covering at least 3/4 of the shorter word.
+		b. The admin can replace the automatic list for any puzzle with a hand-edited list (including an empty one), and can switch it back to automatic.
+
+I. Daily puzzles/archived puzzles:
+	1. A daily or archive puzzle will consist of a single puzzle as described above. Each day, the daily puzzle is the same for all users. The category of the puzzle is shown at the top. A new daily puzzle should be available each day at midnight EST.
+		a. The daily puzzle's category must change every day: two consecutive days never share a category. Upcoming (not yet released) approved puzzles are reordered automatically to satisfy this whenever puzzles are approved, edited or unapproved. Today's and past puzzles never move, and each puzzle number stays tied to its date.
+		b. If no approved puzzle is available when one is due, one is approved automatically from the queue (the longest-waiting candidate whose category differs from the neighbouring days; if the queue is empty, it is first refilled from Wikipedia).
+		c. Unapproving a puzzle that has not been released yet returns it to the queue, and the puzzles scheduled after it move up a day so there is no gap.
+	2. The player may perform any of these actions:
+		a. Reveal a word - the user may click (or touch) a word. The number of lettters in the word should be immediately revealed. A small tooltip should pop up with a "reveal" button. If the user clicks that button, the clicked word, and all matching words in the article are revealed, and the player's score is decremented accordingly.
+			i. Word matching should use data from https://github.com/michmech/lemmatization-lists, available under the open database license.
+			ii. Title words may never be revealed in this manner. Again, title words should be redacted in a different color, indicating that they are title words that cannot be revealed by clicking them. The same applies to important words, which use their own color.
+		b. Guess a word - the user may enter a word in a text-entry box. If that word, or any matching words appear in the article, they should be revealed to the player. Title words may be revealed in this way.
+			i. Numbers, including dates and years, for the purposes of this game, are considered words. A number must match exactly in value to be revealed upon guessing (e.g. guessing "1,000" should reveal "1000" and vice versa, but "3" should not match "3.14"). A decade or other number with a plural "s" matches the bare number: guessing "1840" reveals "1840s" (and vice versa).
+			ii. If a guessed word (or one that matches the guessed word) appears in the article or title, the word and all matches are revealed to the player, but the number of unrevealed letters does not change. This is important because correctly guessing a word will reveal that word and its matches, but not reduce the player's score. 
+			iii. If a guessed word does not appear in the article or title, that is considered a "wrong guess". This will incur a 2-point penalty.
+			iv. A list of revealed and guessed words, both correct and incorrect, will be kept and accessible to the player. If a player guesses a word that has already been revealed or guessed, a warning is displayed, but there is no penalty and nothing is revealed as a result.
+		c. Give up - end the game, reveal the entire article, and take a score of 0
+	3. The player's current score is equal to 1000*(number of unrevealed letters other than in title words and important words)/(total number of letters other than in title words and important words) - 2*(number of wrong guesses), rounded to the nearest whole number
+	4. If a player's score is reduced to 0 through a combination of wrongly guessed words and revealed words, the game ends.
+	5. If the entire article title is revealed (by correct guesses during the game), the game ends
+	6. Upon game end (when the player gives up, reduces their score to 0, or solves the article title), a popup modal should show and display the following:
+		a. The article's title, and a link to the wikipedia article
+		b. The player's score out of 1000
+		c. A button to copy a string to the clipboard
+			i. The string should be formatted as follows:
+			Redactopedia #[puzzle number]
+			[the puzzle's date, e.g. December 10, 2026]
+			[score] points
+			[one green square emoji per 100 points][one other color emoji described below][enough black square emojis to make 10 total on this row]
+			[the URL of this game, e.g. https://www.redactopedia.com]
+			ii. The other color emoji indicated in the third row should be determined by the remainder when the score is divided by 100. Use the color indicated by the result below:
+				a. 1-24: red
+				b. 25-49: orange
+				c. 50-74: yellow
+				d. 75-99: blue
+				e. 0: none (omit the other color emoji completely)
+		d. For today's daily puzzle only, a daily leaderboard, visible only to players who have finished today's puzzle: the top 10 scores (rank, display name and avatar, score) for that puzzle, with the player's own rank (and the number of players) shown next to it. Equal scores share a rank; among equal scores, whoever finished first is listed first. If the player is not in the top 10, their own row is shown below it. Players who are not logged in see the rank their score would have, but are not listed.
+
+II. Head-to-head mode (Standard)
+	1. A head-to-head game consists of 1-8 rounds, determined by the host on game creation. In rated games, each round should come from a different category. In unrated games, the game creator may choose which categories to include. Puzzles come only from the head-to-head group, never from daily puzzles. Where possible, avoid puzzles that either player has played in a head-to-head game in the last two weeks; if a category has nothing else left, a recently played puzzle may be used.
+	2. In the first round, a coin flip determines the starting player. In subsequent rounds, the player who most recently lost a round starts. If no round has been lost, then the player who did not start the previous round will start this round.
+	3. A puzzle starts out with a score of 1000, and will be scored similarly as the daily puzzles, without penalties for wrong guesses:
+		score = 100 + 900*(number of unrevealed letters other than in title words and important words)/(total number of letters other than in title words and important words), rounded to the nearest whole number
+		This means that a player always receives at least 100 points for solving a puzzle.
+	4. On a player's turn, they must choose and complete one of the following actions within the time per move: 20, 30 or 60 seconds, chosen by the host when creating the game (default 20; shown in the lobby and during the game). If the timer expires, the player is given a strike, and turn passes to their opponent with nothing further revealed
+		a. Reveal a word under the same rules as I.2.a above. Doing go will reduce the score of the puzzle and pass the turn to their opponent.
+		b. Guess a word, similar to I.2.b above.
+			i. If the word, or a matching word, appears in the article, it is revealed. The score of the puzzle is not reduced by correctly-guessed words.
+				a. If the word, or a matching word, appears in the title, the move timer resets and the player is awarded another action. 
+				b. If the word, or a matching word, appears in the article, but not the title, the move timer resets and the player receives another action. However, this rule may be invoked a maximum of twice between opponent turns. That is, if a player correctly guesses 3 non-title words on the same turn, then, for the rest of the player's turn, they may only earn another action by guessing a title word. 
+					i. Correctly guessing a non-title word at this point will still reveal the word and all matches. 
+					ii. Incorrectly guessing a non-title word at this point will still incur a strike as per II.4.b.ii.
+					iii. At this point, a player may, however, still pass under (II.4.c) or reveal a word (II.4.a) to pass the turn without incurring a strike.
+				c. If a player correctly guesses a word that fully reveals the title, the puzzle is considered solved by that player and the round ends with that player as the winner of the round.
+			ii. If the word and any of its matching words do not appear in the article, the player receives a strike and the turn is passed to the opponent. 
+		c. If a player has correctly guessed at least one word under II.4.b, they may decline to take any further action this turn and pass the turn to their opponent (equivalent to letting the clock expire, without taking a strike)
+	5. Upon a player receiving their third strike, the player's strike count is reset to 0, and the player's opponent may optionally choose a non-title word in the article to reveal (if any are left) under II.4.a before starting their turn.
+	6. When no non-title words are left to reveal, both players will receive a maximum of 2 more turns, during which they must guess words in the title.
+	7. If after all non-title words are revealed and both players have received 2 turns to attempt to guess the words in the title, the title has not been solved, then the article is revealed, the round ends, and no player receives points for that round.
+	8. The player with the most points at the end of the game wins.
+	9. If the score is tied, one tiebreaker round is played under blitz rules, to determine the winner. If possible, the category of the tiebreaker round should be one that wasn't used during the rest of the game. If neither player solves the blitz round, the game is drawn.
+
+III. Head-to-head (Blitz)
+	1. A blitz game also consists of 1-8 rounds. There are no turns.
+	2. The scoring system for a blitz round is the same as for standard.
+	3. During a round, every second, one random word (and all matches for that word) is revealed and the score value of the puzzle reduced accordingly.
+	4. At any time, a player may buzz in. Buzzing in will pause any further words from being revealed. When a player is buzzed in, their opponent may not buzz in.
+	5. When a player buzzes in, a 15-second timer begins. They must guess each word of the title (in any order) during those 15 seconds. 
+		i. Any correctly guessed words are revealed, but, as in II.4.b, the score is not reduced.
+		ii. If any words are incorrectly guessed, or the timer runs out, the buzzer is reset.
+		iii. A player who buzzes in and does not successfully solve the title may not buzz in again until their opponent has buzzed in unsuccessfully, or the end-of-round 10-second timer described in III.7.
+	6. If a player successfully buzzes in and solves the title, they are awarded points as in rule II.3, and the round ends.
+	7. If all non-title words in the article are revealed, a 15-second timer will start. During this time, both players will have one chance to buzz in and solve the title, under the same rules as III.5.
+	8. The player with the most points at the end of the game wins. If the game is tied, a tiebreaker round is played under the same rules. If possible, the category of the tiebreaker round should be one that wasn't used during the rest of the game. If neither player solves the tiebreaker round, the game is drawn.
+
+IV. Head-to-head (both modes)
+	1. Between rounds there is a short break (9 seconds) during which the answer is shown. Each player has a button to skip the rest of the break; the next round starts as soon as both players have pressed it (a disconnected player counts as having pressed it), or when the break runs out.
+	2. There is no break after the final round: the game ends immediately and the result is shown, unless the score is tied, in which case the break leads into the tiebreaker round. The tiebreaker round also ends the game immediately.
+	3. In standard mode, each player's strikes are shown prominently next to their name as three strike boxes that fill in as strikes are received, with a brief animation when a strike is added.

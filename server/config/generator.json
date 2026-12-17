@@ -1,0 +1,70 @@
+{
+  "dailyShare": 0.25,
+  "_comment": "Settings for the admin puzzle-candidate generator. Edit freely; restart the server after editing.",
+  "queueLimit": 100,
+  "minMonthlyPageviews": 15000,
+  "targetLength": 1000,
+  "minLength": 700,
+  "femaleBiasForPeople": 0.55,
+  "seedShare": 0.35,
+  "badTitlePatterns": [
+    "^List of", "^Lists of", "^Outline of", "^Index of", "^Timeline of", "^History of", "^Glossary of",
+    "^Comparison of", "\\(disambiguation\\)", "discography", "filmography", "bibliography", "videography",
+    "^\\d{4} in ", "^\\d{4}s? ", "^Culture of", "^Economy of", "^Geography of", "^Demographics of", "^Politics of"
+  ],
+  "blockedTitles": [
+    "Adolf Hitler", "Joseph Stalin", "Mao Zedong", "Benito Mussolini", "Pol Pot", "Osama bin Laden",
+    "Saddam Hussein", "Vladimir Putin", "Donald Trump", "Kim Jong Un", "Idi Amin", "Francisco Franco",
+    "Heinrich Himmler", "Joseph Goebbels", "Charles Manson", "Jack the Ripper"
+  ],
+  "sensitiveTerms": [
+    "genocide", "holocaust", "massacre", "terroris", "slave trade", "enslav", "nazi", "rape", "sexual assault",
+    "suicide", "abortion", "ethnic cleansing", "lynch", "torture", "mass shooting", "pornograph", "extremis",
+    "white supremac", "child abuse", "war crime", "concentration camp", "atrocit", "serial killer", "execution of",
+    "israeli–palestinian", "israeli-palestinian", "jihad", "dictator"
+  ],
+  "vitalSources": [
+    { "page": "People", "rules": [
+      ["Entertainers", "TV/Movies"],
+      ["Visual artists", "Arts"],
+      ["Writers", "Literature"],
+      ["Journalists", "Literature"],
+      ["Musicians and composers", "Arts"],
+      ["Directors, producers", "TV/Movies"],
+      ["Businesspeople", "Business"],
+      ["Explorers", "History"],
+      ["Philosophers.*Economists", "Business"],
+      ["Philosophers.*(Political writers)", null],
+      ["Philosophers", "History"],
+      ["Politicians and leaders.*(Ancient|Post-classical|Early modern)", "History"],
+      ["Rebels, revolutionaries and activists", "History"],
+      ["Scientists, inventors and mathematicians", "Science/Math"],
+      ["Sports figures", "Games/Sports"]
+    ]},
+    { "page": "Arts", "rules": [
+      ["(General|Basics|Basic concepts|Concepts)", null],
+      ["Architecture.*Specific structures", "Geography/Culture"],
+      ["Architecture", "Arts"],
+      ["Cultural venues", "Geography/Culture"],
+      ["Fictional.*Literature and drama", "Literature"],
+      ["Fictional.*(Film|Superheroes)", "TV/Movies"],
+      ["Fictional", "Lifestyle"],
+      ["Literature", "Literature"],
+      ["Film and television", "TV/Movies"],
+      ["(Music|Performing arts|Visual arts)", "Arts"]
+    ]},
+    { "page": "Everyday life", "rules": [
+      ["(General|Basics)", null],
+      ["Sports and recreation", "Games/Sports"],
+      ["(Cooking, food and drink|Clothing and fashion|Household items)", "Lifestyle"]
+    ]},
+    { "page": "Geography", "rules": [["(General|Basics|Physical geography: General)", null], [".", "Geography/Culture"]] },
+    { "page": "History", "rules": [["(General|Basics)", null], [".", "History"]] },
+    { "page": "Physical sciences", "rules": [["(General|Basics)", null], [".", "Science/Math"]] },
+    { "page": "Biology and health sciences", "rules": [["(General|Basics|Health)", null], [".", "Science/Math"]] },
+    { "page": "Technology", "rules": [["(General|Basics|Weapons)", null], [".", "Science/Math"]] },
+    { "page": "Mathematics", "rules": [["(General|Basics)", null], [".", "Science/Math"]] },
+    { "page": "Society and social sciences", "rules": [["(Business|Econom|Compan|Brand)", "Business"]] },
+    { "page": "Philosophy and religion", "rules": [["Mytholog", "Lifestyle"]] }
+  ]
+}

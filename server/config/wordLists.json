@@ -1,0 +1,43 @@
+{
+  "_comment": "Edit freely. 'alwaysRevealed' words are shown even when they appear in the title (rules 1a-1d; all prepositions are listed, while the gendered pronouns (he, him, his, himself, she, her, hers, herself) are deliberately left out, so they are redacted - see rule 1e; non-gendered pronouns such as it, its, they, we, you are listed, except 'I' and 'us', which are redacted because they can be a Roman numeral or the abbreviation US). 'commonRevealed' words are shown unless they are part of the title (rule 1f). Matching is case-insensitive and applies to the exact word form; restart the server after editing.",
+  "_showWordsFile": "TRIAL. When showWordsFile names a file (one word per line, path from the project folder), that list alone decides which words start shown, replacing alwaysRevealed and commonRevealed below: each listed word, and its other forms (be: is, was, were; have: has, had), is shown everywhere, title included. Set showWordsFile to \"\" to go back to the lists below. Restart the server after changing it.",
+  "showWordsFile": "show_words.txt",
+  "alwaysRevealed": [
+    "a", "an", "the",
+    "as", "at", "by", "for", "in", "of", "off", "on", "out", "per", "to", "up", "via",
+    "about", "above", "across", "after", "against", "along", "amid", "among", "around",
+    "before", "behind", "below", "beneath", "beside", "besides", "between", "beyond",
+    "despite", "down", "during", "except", "from", "inside", "into", "like", "near", "onto",
+    "outside", "over", "past", "since", "than", "through", "throughout", "till", "toward", "towards",
+    "under", "underneath", "unlike", "until", "upon", "with", "within", "without",
+    "and", "but", "or", "nor", "yet", "so", "because", "although", "though", "while", "whereas",
+    "if", "unless", "whether", "either", "neither", "both", "once", "whilst",
+    "me", "my", "mine", "myself", "you", "your", "yours", "yourself", "yourselves",
+    "we", "our", "ours", "ourselves", "they", "them", "their", "theirs", "themselves", "themself",
+    "it", "its", "itself",
+    "who", "whom", "whose", "which", "what", "that", "this", "these", "those",
+    "whoever", "whatever", "whichever", "someone", "something", "anyone", "anything",
+    "everyone", "everything", "nobody", "nothing",
+    "all", "any", "each", "every", "few", "many", "more", "most", "much", "some", "such",
+    "other", "others", "another", "same", "own", "several", "less", "least", "lot", "lots",
+    "is", "are", "was", "were", "be", "been", "being", "am",
+    "has", "have", "had", "having", "do", "does", "did", "done",
+    "will", "would", "shall", "should", "can", "could", "may", "might", "must",
+    "not", "no", "yes", "also", "very", "too", "just", "only", "then", "there", "here",
+    "where", "when", "why", "how", "now", "ever", "never", "often", "even", "still", "already",
+    "s", "t"
+  ],
+  "commonRevealed": [
+    "become", "became", "becomes", "include", "includes", "included", "including",
+    "called", "named", "made", "make", "makes", "making",
+    "use", "used", "uses", "using", "considered", "regarded", "described",
+    "well", "however", "therefore", "thus", "later", "early",
+    "new", "old", "great", "large", "small", "major", "main", "long", "high", "low",
+    "number", "part", "parts", "time", "times", "year", "years", "way", "ways",
+    "often", "usually", "generally", "widely",
+    "began", "begin", "begun", "took", "take", "taken", "gave", "give", "given",
+    "went", "go", "came", "come", "said", "says", "say", "found", "find",
+    "better", "both", "being",
+    "de", "la", "le", "von", "van", "der", "del", "da", "di", "du", "des"
+  ]
+}

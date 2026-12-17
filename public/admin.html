@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Redactopedia — Admin</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="/css/style.css" />
+	</head>
+	<body>
+		<div class="banner" aria-hidden="true">
+			Top Secret // Admin // Your Eyes Only
+		</div>
+		<header class="site-header">
+			<a class="logo" href="/">REDACTO<span class="bar">PEDIA</span></a>
+			<div class="header-right">
+				<span>Admin</span
+				><button class="link" id="logout" type="button" hidden>Log out</button>
+			</div>
+		</header>
+		<main id="app" style="max-width: 1200px"></main>
+		<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+		<script type="module" src="/js/admin.js"></script>
+	</body>
+</html>
