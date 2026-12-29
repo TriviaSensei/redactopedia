@@ -22,8 +22,8 @@ billingRouter.post('/subscribe', requireUser, async (req, res) => {
     line_items: [{ price: config.stripe.priceId, quantity: 1 }],
     customer_email: req.user.emailAddress,
     client_reference_id: String(req.user._id),
-    success_url: `${origin}/#/profile?subscribed=1`,
-    cancel_url: `${origin}/#/profile`,
+    success_url: `${origin}/profile?subscribed=1`,
+    cancel_url: `${origin}/profile`,
   });
   res.json({ url: session.url });
 });
@@ -34,7 +34,7 @@ billingRouter.post('/portal', requireUser, async (req, res) => {
   if (!sub?.customerId) return res.status(404).json({ error: 'No subscription found.' });
   const portal = await stripe.billingPortal.sessions.create({
     customer: sub.customerId,
-    return_url: `${req.protocol}://${req.get('host')}/#/profile`,
+    return_url: `${req.protocol}://${req.get('host')}/profile`,
   });
   res.json({ url: portal.url });
 });

@@ -42,6 +42,19 @@ function client() {
 
 const step = (s) => console.log(`• ${s}`);
 
+// ---- pages (no "#" in the address) ----
+step('pages');
+const page = (p) => fetch(BASE + p, { headers: { accept: 'text/html' } });
+for (const p of ['/', '/daily', '/archive', '/profile', '/h2h', '/puzzle/3', '/daily/']) {
+  const r = await page(p);
+  assert.equal(r.status, 200, p);
+  assert.match(await r.text(), /<script type="module" src="\/js\/app.js">/, `${p} serves the app`);
+}
+assert.equal((await page('/no-such-page')).status, 404);
+assert.match(await (await page('/admin')).text(), /js\/admin.js/, '/admin still serves the admin page');
+assert.equal((await page('/js/missing.js')).status, 404, 'missing files are not the app page');
+assert.equal((await fetch(`${BASE}/api/nope`)).status, 404);
+
 // ---- admin ----
 const admin = client();
 assert.equal((await admin.call('/api/admin/queue')).status, 401);

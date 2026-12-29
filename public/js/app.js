@@ -23,11 +23,11 @@ async function route() {
   closeTip();
   cleanup?.();
   cleanup = null;
-  const path = location.hash.replace(/^#/, '').split('?')[0] || '/';
+  const path = location.pathname.replace(/(.)\/+$/, '$1') || '/';
   const match = routes.find(([re]) => re.test(path));
   clear(app);
   if (!match) {
-    app.append(h('div.doc', h('h1', 'File not found'), h('p', h('a', { href: '#/' }, 'Return to headquarters'))));
+    app.append(h('div.doc', h('h1', 'File not found'), h('p', h('a', { href: '/' }, 'Return to headquarters'))));
     return;
   }
   try {
@@ -47,7 +47,7 @@ function renderHeader() {
     h('span.online-pill', { title: 'Players online now' }, h('span.online-dot', { 'aria-hidden': 'true' }), `${store.online} online`),
     u
       ? [
-          h('a', { href: '#/profile', 'aria-label': `Profile: ${u.displayName}` }, h('span', { 'aria-hidden': 'true' }, u.avatar), ' ', u.displayName),
+          h('a', { href: '/profile', 'aria-label': `Profile: ${u.displayName}` }, h('span', { 'aria-hidden': 'true' }, u.avatar), ' ', u.displayName),
           h('button.link', { type: 'button', on: { click: logout } }, 'Log out'),
         ]
       : h('button.btn.small.secondary', { type: 'button', style: { color: '#f3eedf', borderColor: '#f3eedf' }, on: { click: () => openLogin() } }, 'Log in / Sign up'),
@@ -173,8 +173,30 @@ async function init() {
   store.subscribe(renderHeader);
   renderHeader();
   renderFooter();
-  window.addEventListener('hashchange', route);
+  // Old links used "#/daily"; move them to "/daily".
+  if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
+  window.addEventListener('popstate', route);
+  document.addEventListener('click', followLink);
   route();
+}
+
+/** Opens a page of the app without reloading it. */
+export function navigate(to) {
+  if (to !== location.pathname + location.search) history.pushState(null, '', to);
+  window.scrollTo(0, 0);
+  route();
+}
+
+// Same-site links switch pages in place; new tabs, downloads, other sites and "#app" anchors behave as usual.
+function followLink(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest?.('a[href]');
+  if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || url.pathname.startsWith('/admin') || url.pathname.startsWith('/api')) return;
+  if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+  e.preventDefault();
+  navigate(url.pathname + url.search);
 }
 
 init();

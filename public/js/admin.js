@@ -1,5 +1,5 @@
 import { api, clear, fmtDate, h, toast } from './ui.js';
-import { legend, renderTokens } from './puzzleView.js';
+import { legend, nestTokens, renderTokens } from './puzzleView.js';
 
 const app = document.getElementById('app');
 const logoutBtn = document.getElementById('logout');
@@ -646,8 +646,8 @@ function puzzleEditor(container, it, { buttons, titleEditable = false }) {
 			let n = 0;
 			const toGame = (toks) =>
 				toks.map((t) =>
-					t.s !== undefined
-						? { s: t.s }
+					t.s !== undefined || t.g !== undefined
+						? t
 						: t.r
 							? {
 									i: n++,
@@ -666,7 +666,7 @@ function puzzleEditor(container, it, { buttons, titleEditable = false }) {
 			return;
 		}
 		const draw = (toks) =>
-			toks.map((t) =>
+			nestTokens(toks, (t) =>
 				t.s !== undefined
 					? t.s
 					: t.r

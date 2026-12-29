@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../config.js';
+import { americanWord } from './spelling.js';
 
 /*
  * Word matching uses the English lemmatization list from
@@ -54,7 +55,10 @@ export function keysFor(word) {
   // A decade or plural number ("1840s", "1840's") also matches the bare number.
   const plural = base.match(/^(\d+(?:,\d{3})*(?:\.\d+)?)s?$/);
   if (plural) keys.add(`#${Number(plural[1].replace(/,/g, ''))}`);
-  for (const l of formToLemmas.get(base) || []) keys.add(l);
+  // British and American spellings match each other ("colour" ~ "color").
+  const us = /^[a-z]+$/.test(base) ? americanWord(base) : null;
+  if (us) keys.add(us);
+  for (const f of us ? [base, us] : [base]) for (const l of formToLemmas.get(f) || []) keys.add(l);
   return keys;
 }
 
@@ -64,16 +68,32 @@ export function intersects(a, b) {
   return false;
 }
 
-/** Splits text into word tokens and the separators between them. */
+// Formatting tags an article may use; any other HTML stays plain text.
+export const FORMAT_TAGS = ['sup', 'sub', 'i', 'b', 'em', 'strong'];
+const TAG_RE = new RegExp(`<(/?)(${FORMAT_TAGS.join('|')})>`, 'gi');
+
+/**
+ * Splits text into word tokens, the separators between them, and formatting
+ * tags ({ tag: 'sup' } opens, { tag: '/sup' } closes). Tags are not words.
+ */
 export function tokenize(text) {
   const out = [];
+  const words = (part) => {
+    let last = 0;
+    for (const m of part.matchAll(TOKEN_RE)) {
+      if (m.index > last) out.push({ sep: part.slice(last, m.index) });
+      out.push({ word: m[0] });
+      last = m.index + m[0].length;
+    }
+    if (last < part.length) out.push({ sep: part.slice(last) });
+  };
   let last = 0;
-  for (const m of text.matchAll(TOKEN_RE)) {
-    if (m.index > last) out.push({ sep: text.slice(last, m.index) });
-    out.push({ word: m[0] });
+  for (const m of text.matchAll(TAG_RE)) {
+    words(text.slice(last, m.index));
+    out.push({ tag: `${m[1]}${m[2].toLowerCase()}` });
     last = m.index + m[0].length;
   }
-  if (last < text.length) out.push({ sep: text.slice(last) });
+  words(text.slice(last));
   return out;
 }
 

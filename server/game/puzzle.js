@@ -28,6 +28,10 @@ export class PuzzleModel {
         this.tokens.push({ id: this.tokens.length, src, sep: piece.sep });
         return;
       }
+      if (piece.tag !== undefined) {
+        this.tokens.push({ id: this.tokens.length, src, tag: piece.tag });
+        return;
+      }
       const word = piece.word;
       this.tokens.push({
         id: this.tokens.length,
@@ -225,6 +229,8 @@ export class PuzzleState {
       const list = out[t.src];
       if (t.sep !== undefined) {
         list.push({ s: t.sep });
+      } else if (t.tag !== undefined) {
+        list.push({ g: t.tag });
       } else if (!t.redactable) {
         list.push({ w: t.word });
       } else {

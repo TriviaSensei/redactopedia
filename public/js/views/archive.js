@@ -16,7 +16,7 @@ export async function archiveView(el) {
       h('td', fmtDate(p.date)),
       h('td', p.category),
       h('td', p.status === 'done' ? `${p.score}/1000` : p.status === 'started' ? 'In progress' : '—'),
-      h('td', h('a.btn.small', { href: `#/puzzle/${p.id}` }, p.status === 'done' ? 'Review' : p.status === 'started' ? 'Resume' : 'Play')),
+      h('td', h('a.btn.small', { href: `/puzzle/${p.id}` }, p.status === 'done' ? 'Review' : p.status === 'started' ? 'Resume' : 'Play')),
     ),
   );
   el.append(

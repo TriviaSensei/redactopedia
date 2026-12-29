@@ -25,7 +25,7 @@ export async function homeView(el) {
             : info.result
               ? h('p', 'Investigation in progress.')
               : null,
-          h('a.btn', { href: '#/daily' }, info.result?.finished ? 'Review today\'s file' : info.result ? 'Resume' : 'Play today\'s puzzle'),
+          h('a.btn', { href: '/daily' }, info.result?.finished ? 'Review today\'s file' : info.result ? 'Resume' : 'Play today\'s puzzle'),
         ]
       : h('p.grow.muted', 'No file has been released today. Check back soon.'),
     h('p.small.muted', 'Next file in ', countdown, ' (midnight ET).'),
@@ -36,7 +36,7 @@ export async function homeView(el) {
         'section.card',
         h('h2', 'The archive ', h('span.tag.paid', 'Paid')),
         h('p.grow', `${info.archiveCount} earlier file${info.archiveCount === 1 ? '' : 's'} to investigate.`),
-        h('a.btn', { href: '#/archive' }, info.paid ? 'Open the archive' : 'View archive'),
+        h('a.btn', { href: '/archive' }, info.paid ? 'Open the archive' : 'View archive'),
       )
     : null;
 
@@ -45,7 +45,7 @@ export async function homeView(el) {
     h('h2', 'Head-to-head'),
     h('p.grow', 'Race another agent to uncover the title. Standard (turn-based) or blitz (buzzer).'),
     h('p.small', h('span.online-dot', { 'aria-hidden': 'true' }), onlineEl, onlineLabel),
-    h('a.btn', { href: '#/h2h' }, 'Play head-to-head'),
+    h('a.btn', { href: '/h2h' }, 'Play head-to-head'),
   );
 
   el.append(

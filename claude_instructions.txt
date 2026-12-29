@@ -80,10 +80,13 @@ Admin page (password protected, with the password stored as an environment varia
 	- When clipping an article, omit any sentence or clause saying the subject is "widely considered", "regarded as", "described as", etc. some superlative statement (the greatest, one of the most influential, a pivotal figure, ...), and any other subjective superlative (iconic, legendary, a masterpiece, ...). Factual superlatives stay (best-selling, highest-grossing, most populous).
 	- Include key works (songs, albums, films, books, paintings, etc.) when applicable, and objective signs of fame (major awards, records, best-sellers). If the introduction is too short, or names none of a creator's works, sentences may come from the rest of the article, as long as they are about the subject and make sense on their own.
 	- Omit pronunciation guides (IPA and respellings such as "OST-in") for the title.
+	- A title of a work that the article shows in italics with a year in parentheses after it goes in quotes: Jaws (1975) becomes "Jaws" (1975).
+	- Use American spellings (color, center, savory, organize, traveled) instead of British ones. Names keep their own spelling (Labour Party, Sydney Harbour), and so do words spelled as they are in the title (a puzzle titled "Theatre Royal" keeps "theatres").
 	- Re-cutting the queue never changes approved puzzles, or queue items the admin has edited.
+	- The admin may format article text with the tags <sup>, <sub>, <i>, <b>, <em> and <strong> (no attributes), e.g. H<sub>2</sub>O or mc<sup>2</sup>. Tags are never words: they are not redacted, guessed or counted in the score. Any other HTML is shown as plain text.
 	- The title of the puzzle should be a concrete subject (as opposed to a list of things, the filmography or discography of a specific person or band, or something similar)
 	- The title of the puzzle should be uniquely gettable, and not too obscure, so that an average-to-above-average trivia player might be able to solve the article's title given the text
-	- The text of the puzzle should be in plain text, in English. Formulas are OK, but tables and other formatting should be avoided.
+	- The text of the puzzle should be in plain text, in English (apart from the formatting tags above). Formulas are OK, but tables and other formatting should be avoided.
 	- The title of the puzzle should not be too obscure.
 	- The subjects of puzzles should be inclusive and sensitive. Avoid divisive figures or sensitive topics. Ensure that women, people of color, and the LGBTQ+ community are represented in the population of articles. Not every article needs to mention them, but there should be plenty of representation in the articles chosen for my review.
 	- The text of the puzzle should be editable by me
@@ -113,7 +116,7 @@ I. Daily puzzles/archived puzzles:
 		c. Unapproving a puzzle that has not been released yet returns it to the queue, and the puzzles scheduled after it move up a day so there is no gap.
 	2. The player may perform any of these actions:
 		a. Reveal a word - the user may click (or touch) a word. The number of lettters in the word should be immediately revealed. A small tooltip should pop up with a "reveal" button. If the user clicks that button, the clicked word, and all matching words in the article are revealed, and the player's score is decremented accordingly.
-			i. Word matching should use data from https://github.com/michmech/lemmatization-lists, available under the open database license.
+			i. Word matching should use data from https://github.com/michmech/lemmatization-lists, available under the open database license. British and American spellings of a word match each other (guessing "colour" reveals "color" and vice versa).
 			ii. Title words may never be revealed in this manner. Again, title words should be redacted in a different color, indicating that they are title words that cannot be revealed by clicking them. The same applies to important words, which use their own color.
 		b. Guess a word - the user may enter a word in a text-entry box. If that word, or any matching words appear in the article, they should be revealed to the player. Title words may be revealed in this way.
 			i. Numbers, including dates and years, for the purposes of this game, are considered words. A number must match exactly in value to be revealed upon guessing (e.g. guessing "1,000" should reveal "1000" and vice versa, but "3" should not match "3.14"). A decade or other number with a plural "s" matches the bare number: guessing "1840" reveals "1840s" (and vice versa).

@@ -81,6 +81,7 @@ adminRouter.post('/preview', (req, res) => {
   const out = { title: [], text: [] };
   for (const t of m.tokens) {
     if (t.sep !== undefined) out[t.src].push({ s: t.sep });
+    else if (t.tag !== undefined) out[t.src].push({ g: t.tag });
     else out[t.src].push({ w: t.word, r: t.redactable ? 1 : 0, t: t.isTitle ? 1 : 0, m: t.isImportant ? 1 : 0 });
   }
   res.json({ ...out, letters: m.totalLetters, important: m.importantWords, autoImportant: m.autoImportant });

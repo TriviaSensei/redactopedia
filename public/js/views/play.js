@@ -8,7 +8,7 @@ export async function playView(el, { daily, id }) {
   if (daily) {
     const info = await api('/daily');
     if (!info.today) {
-      el.append(h('div.doc', h('h1', 'No file today'), h('p', 'Today\'s puzzle has not been released yet. Check back soon.'), h('a.btn', { href: '#/' }, 'Back')));
+      el.append(h('div.doc', h('h1', 'No file today'), h('p', 'Today\'s puzzle has not been released yet. Check back soon.'), h('a.btn', { href: '/' }, 'Back')));
       return;
     }
     id = info.today.id;
@@ -210,7 +210,7 @@ function lockedNotice(el, message) {
       h('h1', { style: { marginTop: '1rem' } }, 'Archive access'),
       h('p', message),
       store.user
-        ? h('a.btn', { href: '#/profile' }, 'Subscribe')
+        ? h('a.btn', { href: '/profile' }, 'Subscribe')
         : h('button.btn', { type: 'button', on: { click: () => openLogin() } }, 'Log in'),
     ),
   );

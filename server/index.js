@@ -45,6 +45,17 @@ const publicDir = path.join(ROOT, 'public');
 app.use(express.static(publicDir, { extensions: ['html'] }));
 app.get('/admin', (_req, res) => res.sendFile(path.join(publicDir, 'admin.html')));
 
+// The game's pages (/daily, /puzzle/12, ...) are drawn in the browser by public/js/app.js,
+// so each one is served index.html. Keep this list in step with the routes there.
+const PAGES = /^\/(?:daily|archive|profile|h2h|puzzle\/\d+)\/?$/;
+const indexFile = path.join(publicDir, 'index.html');
+app.get(PAGES, (_req, res) => res.sendFile(indexFile));
+// Any other page shows the app's "File not found" screen, with a real 404 status.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || path.extname(req.path) || !req.accepts('html')) return next();
+  res.status(404).sendFile(indexFile);
+});
+
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
   console.error(err);

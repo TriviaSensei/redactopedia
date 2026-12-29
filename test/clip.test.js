@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanExtract, pickText, stripAcclaim, stripSubjective } from '../server/generator/wikipedia.js';
+import { cleanExtract, italicTitles, pickText, quoteWorks, stripAcclaim, stripSubjective } from '../server/generator/wikipedia.js';
 
 test('stripAcclaim removes "widely regarded as the greatest" claims', () => {
   const cases = [
@@ -97,4 +97,22 @@ test('pickText reads the rest of the article only for self-contained sentences a
   assert.ok(out.includes('first baked in Dayton'));
   assert.ok(!out.includes('She later opened'), 'a pronoun that is not the subject');
   assert.ok(!out.includes('This version'), 'leans on the sentence before');
+});
+
+test('italic titles followed by a year are put in quotes', () => {
+  const html = '<p>He directed <i>Jaws</i> (1975), <i>Jurassic Park</i> (1993) and <i>Jurassic Park III</i> (2001 film) '
+    + 'and wrote <i>Tom &amp; Jerry</i>&#160;(1940). The <i>Los Angeles Times</i> praised him.</p>';
+  const titles = italicTitles(html);
+  assert.deepEqual(titles.sort(), ['Jaws', 'Jurassic Park', 'Jurassic Park III', 'Tom & Jerry']);
+  assert.equal(
+    quoteWorks('He directed Jaws (1975), Jurassic Park (1993) and Jurassic Park III (2001). Jaws made Tom & Jerry (1940) look tame.', titles),
+    'He directed "Jaws" (1975), "Jurassic Park" (1993) and "Jurassic Park III" (2001). Jaws made "Tom & Jerry" (1940) look tame.',
+  );
+  assert.equal(quoteWorks('He directed "Jaws" (1975).', titles), 'He directed "Jaws" (1975).', 'already quoted');
+  assert.equal(quoteWorks('the Los Angeles Times (1881) began', italicTitles(html)), 'the Los Angeles Times (1881) began', 'no year after it in the article');
+});
+
+test('an ellipsis inside a title does not end the sentence', () => {
+  const intro = 'Her third album, I Am... Sasha Fierce (2008), sold well and produced six singles that charted in many countries around the world. ' + 'It was followed by tours. '.repeat(3);
+  assert.match(pickText(intro, 400), /Her third album, I Am\.\.\. Sasha Fierce \(2008\)/);
 });

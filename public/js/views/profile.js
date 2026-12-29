@@ -8,7 +8,7 @@ export async function profileView(el) {
     el.append(h('div.doc', h('h1', 'Agent profile'), h('p', 'Log in to see your profile.'), h('button.btn', { type: 'button', on: { click: () => openLogin() } }, 'Log in')));
     return;
   }
-  if (location.hash.includes('subscribed=1')) toast('Thanks for subscribing! It may take a moment to show up.');
+  if (new URLSearchParams(location.search).has('subscribed')) toast('Thanks for subscribing! It may take a moment to show up.');
 
   const rerender = async () => {
     await store.refreshUser();

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { ROOT, config } from '../config.js';
 import { db } from '../db.js';
 import { CATEGORIES } from '../game/categories.js';
+import { americanize } from '../game/spelling.js';
 
 /*
  * Builds puzzle candidates for the admin approval queue.
@@ -258,7 +259,8 @@ const PERSONAL_SECTIONS = /\b(?:early life|early years|childhood|family|personal
 
 function splitSentences(para) {
   return para
-    .split(/(?<!\b[A-Z]\.)(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“(])/)
+    // Not after initials ("A.I.") or an ellipsis inside a title ("I Am... Sasha Fierce").
+    .split(/(?<!\b[A-Z]\.)(?<!\.\.\.|…)(?<=[.!?]["”]?)\s+(?=[A-Z0-9"“(])/)
     .map((s) => stripSubjective(stripAcclaim(s)))
     .filter(Boolean);
 }
@@ -391,7 +393,56 @@ async function fetchFullText(title) {
   return j.query?.pages?.[0]?.extract || '';
 }
 
-/** Cuts an article's introduction, reading the rest of the article when the introduction is not enough. */
+const YEAR_AFTER = /\s*\(\d{4}\b/;
+
+/**
+ * Titles of works the article shows in italics with a year after them,
+ * e.g. "<i>Jaws</i> (1975)" gives "Jaws". (The plain-text extract loses italics.)
+ */
+export function italicTitles(html) {
+  const decode = (s) =>
+    s
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;|&#160;/g, ' ')
+      .replace(/&quot;/g, '"')
+      .replace(/&#0?39;|&apos;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const out = new Set();
+  for (const m of html.matchAll(/<i>((?:(?!<\/?i>).)+?)<\/i>(?=(?:\s|&nbsp;|&#160;)*\(\d{4}\b)/gs)) {
+    const t = decode(m[1]);
+    if (t.length > 1) out.add(t);
+  }
+  return [...out];
+}
+
+/** Puts each title in quotes where a year in parentheses follows it: Jaws (1975) > "Jaws" (1975). */
+export function quoteWorks(text, titles) {
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Longest first, so "Jurassic Park III" is quoted whole rather than as "Jurassic Park".
+  for (const t of [...titles].sort((a, b) => b.length - a.length)) {
+    const re = new RegExp(`(?<![\\p{L}\\p{N}"“'‘])${esc(t)}(?![\\p{L}\\p{N}"”'’])(?=${YEAR_AFTER.source})`, 'gu');
+    text = text.replace(re, `"${t}"`);
+  }
+  return text;
+}
+
+/** Quotes the italic titles of works in a cut, by reading the article's formatted text. */
+async function quoteTitledWorks(title, text) {
+  if (!/\(\d{4}\b/.test(text)) return text;
+  try {
+    const j = await wikiQuery({ action: 'query', prop: 'extracts', redirects: '1', titles: title });
+    return quoteWorks(text, italicTitles(j.query?.pages?.[0]?.extract || ''));
+  } catch (e) {
+    console.warn(`Could not read the formatting of "${title}": ${e.message}`);
+    return text;
+  }
+}
+
+/** Cuts an article's introduction (reading the rest of the article when the introduction is not enough), in American spelling. */
 export async function cutArticle(title, intro) {
   let text = pickText(intro, settings.targetLength, { title });
   if (wantsBody(text, intro)) {
@@ -402,7 +453,7 @@ export async function cutArticle(title, intro) {
       console.warn(`Could not read the rest of "${title}": ${e.message}`);
     }
   }
-  return text;
+  return americanize(await quoteTitledWorks(title, text), { title });
 }
 
 function genderGuess(text) {
